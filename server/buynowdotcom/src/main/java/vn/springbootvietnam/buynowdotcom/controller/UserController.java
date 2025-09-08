@@ -23,6 +23,8 @@ public class UserController {
         return ResponseEntity.ok(new ApiResponse("Found!", userDto));
     }
 
+
+    @CrossOrigin(origins = "http://localhost:5174")
     @PostMapping("/add")
     public ResponseEntity<ApiResponse> createUser(@RequestBody CreateUserRequest request) {
         User user = userService.createUser(request);

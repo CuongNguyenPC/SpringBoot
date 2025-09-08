@@ -13,6 +13,10 @@ import Cart from "./component/cart/Cart";
 import Order from "./component/order/Order";
 import AddProduct from "./component/product/AddProduct";
 import ProductUpdate from "./component/product/ProductUpdate";
+import UserRegistration from "./component/user/UserRegistration";
+import Login from "./component/auth/Login";
+import ProtectedRoute from "./component/auth/ProtectedRoute";
+import Unauthorized from "./component/Unauthorized";
 
 function App() {
   const router = createBrowserRouter(
@@ -29,15 +33,38 @@ function App() {
           path='/product/:productId/details'
           element={<ProductDetails />}
         />
-        <Route path='/user/:userId/my-cart' element={<Cart />} />
-        <Route path='/user/:userId/my-orders' element={<Order />} />
-        <Route path='/add-product' element={<AddProduct />} />
-        <Route path='/update-product/:productId/update' element={<ProductUpdate />} />
+        <Route path='/register' element={<UserRegistration />} />
+        <Route path='/login' element={<Login />} />
+        <Route path='/unauthorized' element={<Unauthorized />} />
+
+        <Route
+          element={
+            <ProtectedRoute
+              useOutlet={true}
+              allowedRoles={["ROLE_ADMIN", "ROLE_USER"]}
+            />
+          }>
+          <Route path='/user/:userId/my-cart' element={<Cart />} />
+          <Route path='/user/:userId/my-orders' element={<Order />} />
+        </Route>
+
+        <Route
+          element={
+            <ProtectedRoute useOutlet={true} allowedRoles={["ROLE_ADMIN"]} />
+          }>
+          <Route path='/add-product' element={<AddProduct />} />
+          <Route
+            path='/update-product/:productId/update'
+            element={<ProductUpdate />}
+          />
+        </Route>
       </Route>
       
     )
     
   );
+
+
 
   return <RouterProvider router={router} />;
 }

@@ -103,7 +103,7 @@ if (isLoading) {
               <Card.Body className='d-flex justify-content-between align-items-center shadow'>
                 <div className='d-flex align-items-center'>
                   <Link to={"#"}>
-                    <div className='cart-image-container'>
+                    <div className='image-wrapper'>
                       {item.product.images.length > 0 && (
                         <ProductImage productId={item.product.images[0].id} />
                       )}

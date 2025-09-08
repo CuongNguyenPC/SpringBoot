@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { api } from "../../component/services/api";
+import { api, privateApi } from "../../component/services/api";
+
+const accessToken = localStorage.getItem("authToken");
 
 export const addToCart = createAsyncThunk(
   "cart/addToCart",
@@ -7,7 +9,7 @@ export const addToCart = createAsyncThunk(
     const formData = new FormData();
     formData.append("productId", productId);
     formData.append("quantity", quantity);
-    const response = await api.post("/cartItems/item/add", formData);
+    const response = await privateApi.post("/cartItems/item/add", formData);
     return response.data;
   }
 );
@@ -66,7 +68,7 @@ const cartSlice = createSlice({
   },
     extraReducers:(builder)=>{
         builder
-.addCase(addToCart.fulfilled, (state, action) => {
+      .addCase(addToCart.fulfilled, (state, action) => {
         state.items.push(action.payload.data);
         state.successMessage = action.payload.message;
       })

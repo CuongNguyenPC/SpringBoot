@@ -13,6 +13,7 @@ import StockStatus from "../utils/StockStatus";
 const ProductDetails = () => {
   const { productId } = useParams();
   const dispatch = useDispatch();
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   const {product, quantity} = useSelector((state) => state.product);
   const { errorMessage, successMessage } = useSelector((state) => state.cart);
   const productOutOfStock = product?.inventory <= 0;
@@ -21,18 +22,19 @@ const ProductDetails = () => {
     dispatch(getProductById(productId));
   }, [dispatch, productId]);
 
-  const handleAddToCart = async () => {
+const handleAddToCart = async () => {
+    if (!isAuthenticated) {
+      toast.error("You need to be logged in to add items to the cart.");
+      return;
+    }
     try {
       await dispatch(addToCart({ productId, quantity })).unwrap();
       toast.success(successMessage);
     } catch (error) {
-      if (errorMessage) {
-        toast.error(errorMessage);
-      } else {
-        toast.error(error.message);
-      }
+      toast.error(errorMessage);
     }
   };
+
 
   const handleIncreaseQuantity = () => {
     dispatch(setQuantity(quantity + 1));
@@ -44,7 +46,7 @@ const ProductDetails = () => {
 
 
   return (
-    <div className='container'>
+    <div className='container mt-4 mb-4'>
       <ToastContainer />
       {product ? (
         <div className='row product-details'>
@@ -77,7 +79,7 @@ const ProductDetails = () => {
               <button className='add-to-cart-button' onClick={handleAddToCart}>
                 {" "}
                 <FaShoppingCart className='me-2' />
-                 Add to cart</button>
+Add to cart</button>
               <button className='buy-now-button' >Buy now</button >
             </div>
           </div>

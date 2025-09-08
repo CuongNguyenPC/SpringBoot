@@ -9,12 +9,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import vn.springbootvietnam.buynowdotcom.dtos.UserDto;
+import vn.springbootvietnam.buynowdotcom.model.Role;
 import vn.springbootvietnam.buynowdotcom.model.User;
+import vn.springbootvietnam.buynowdotcom.repository.AddressRepository;
+import vn.springbootvietnam.buynowdotcom.repository.RoleRepository;
 import vn.springbootvietnam.buynowdotcom.repository.UserRepository;
 import vn.springbootvietnam.buynowdotcom.request.CreateUserRequest;
 import vn.springbootvietnam.buynowdotcom.request.UserUpdateRequest;
 
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -22,9 +26,13 @@ public class UserService implements IUserService{
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
+    private final AddressRepository addressRepository;
+    private final RoleRepository roleRepository;
 
     @Override
     public User createUser(CreateUserRequest request) {
+        Role userRole = Optional.ofNullable(roleRepository.findByName("ROLE_USER"))
+                .orElseThrow(() -> new EntityNotFoundException("Role not found!"));
         return Optional.of(request)
                 .filter(user -> !userRepository
                         .existsByEmail(request.getEmail())).map(req ->{
@@ -33,7 +41,17 @@ public class UserService implements IUserService{
             user.setLastName(request.getLastName());
             user.setEmail(request.getEmail());
             user.setPassword(passwordEncoder.encode(request.getPassword()));
-            return userRepository.save(user);
+            user.setRoles(Set.of(userRole));
+                    User savedUser = userRepository.save(user);
+
+                    Optional.ofNullable(req.getAddressList()).ifPresent(addressList -> {
+                        addressList.forEach(address -> {
+                            address.setUser(savedUser);
+                            addressRepository.save(address);
+
+                        });
+                    });
+                    return savedUser;
         }).orElseThrow(()->new EntityExistsException("Oops!" + request.getEmail() + "already exists!"));
     }
 
